@@ -1,11 +1,11 @@
 {
   "cim": "Új bejegyzés címe",
-  "ikon": "esemeny",
+  "ikon": "szerzo",
   "oldal": "magyar",
   "korstilus": "romantika",
-  "ido": { "tol": "1848-03-15", "ig": "1849-10-06" },
+  "ido": { "tol": "1823-01-01", "ig": "1849-07-31" },
   "idoSzoveg": "",
   "szerkeszto": "A szerkesztő neve",
-  "anyag": "",
-  "tartalom": "## Röviden\nIde jön a rövid leírás.\n\n## Főbb művei\n- első mű\n- második mű"
+  "roviden": "Egy-két mondatos rövid leírás, ez jelenik meg a panelen.\n\n## Főbb művei\n- első mű\n- második mű",
+  "tartalom": "# Első fejezet\nIde jön a teljes tananyag. Hosszú is lehet, tetszőleges címsorokkal.\n\n## Alfejezet\nBekezdés **félkövér** és *dőlt* szöveggel.\n\n> Idézet egy versből\n\nHa még nincs kész, hagyd üresen: \"tartalom\": \"\""
 }

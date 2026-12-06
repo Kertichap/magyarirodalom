@@ -27,9 +27,16 @@ Az alapja egy **kétoldalú idővonal**:
   - Trackpad: kétujjas vízszintes húzás mozgat, csíptetés nagyít
   - Érintőképernyő: húzás és két ujjas csíptetés
   - Billentyűzet: ← → mozgat, + / − nagyít, 0 teljes nézet
-- Kattintás egy bejegyzésre: részletes panel nyílik a tartalommal (címsorok, alcímek, listák). A panel alján
-  egyetlen nagy gomb vezet át a bejegyzés tényleges tananyagához (`anyag` mező). Előző/következő és
-  „mutasd az idővonalon” gomb nincs.
+- Kattintás egy bejegyzésre: részletes panel nyílik a rövid leírással (`roviden` mező; címsorok, alcímek, listák).
+  A panel alján egyetlen nagy gomb, **„Tovább a tananyaghoz”**, nyitja meg a bejegyzés teljes tananyagát
+  (`tartalom` mező) a tananyag-nézetben (lásd lent). Ha a `tartalom` üres, a gomb „Tananyag hamarosan” felirattal,
+  letiltva látszik. Előző/következő és „mutasd az idővonalon” gomb nincs.
+- **Tananyag-nézet:** teljes oldalas, kényelmes olvasónézet az oldal saját dizájnjában (Abhaya Libre, törtfehér
+  háttér, középre zárt, kb. 720 px széles szöveghasáb, nagyobb betű). Fejléce ugyanaz, mint a panelé (fajta, cím,
+  dátum, korstílus, felül a korstílus színű csík), alatta a `tartalom` Markdownból, a végén a szerkesztő neve.
+  Felül ragadós sáv „← Vissza az idővonalra” gombbal; az Escape és a böngésző Vissza gombja is visszavisz a nyitott
+  panelhez. Saját linkje van: `index.html#petofi/tananyag`, korstílusnál `index.html#kor-romantika/tananyag`.
+  Telefonon is teljes képernyős.
 - **A panel oldala (asztali nézet):** a panel nem takarhatja el azt, amire kattintottunk. Ha a kattintott bejegyzés
   (vagy korstílus időszaka) a képernyő jobb felén van, a panel balról csúszik be, egyébként jobbról. Ha a kattintott
   pont így is a panel alá esne (keskeny ablak), az idővonal nagyítás nélkül a szabad rész közepére úszik. Nyitott
@@ -55,14 +62,21 @@ csak az `ikon` mező különbözteti meg őket.
 | `korstilus` | igen | Korstílus kulcsa (pl. `romantika`), átmenetnél kötőjellel: `klasszicizmus-romantika`. Ez adja a színkódolást. |
 | `ido` | igen | Időpont vagy időtartam, lásd lent. Ez jelenik meg az idővonalon. |
 | `idoSzoveg` | nem | Ha a dátumot szövegesen akarod kiírni (pl. „kb. Kr. e. 8. század”). |
-| `tartalom` | igen | A tartalom **Markdown** formában: `## Címsor`, `### Alcím`, `**félkövér**`, `*dőlt*`, `- lista`, `> idézet`, `[link](url)`. |
+| `roviden` | igen | Rövid összefoglaló **Markdown** formában; ez jelenik meg a panelen. Szerzőknél ide kerül a **Főbb művei** lista is. |
+| `tartalom` | nem | A **teljes tananyag** Markdown formában; a „Tovább a tananyaghoz” gomb ezt nyitja meg a tananyag-nézetben. Bármilyen hosszú lehet. Ha üres (`""`), a gomb „Tananyag hamarosan” felirattal, letiltva látszik. |
 | `szerkeszto` | igen | A bejegyzést szerkesztő neve. |
-| `anyag` | nem | Link a bejegyzés teljes tananyagához (pl. `anyagok/petofi.html` vagy egy webcím). A panel nagy gombja ide vezet; ha üres, a gomb „Tananyag hamarosan” felirattal, letiltva látszik. |
 | `fontossag` | nem | 1 (alap), 2 (fontos) vagy 3 (kiemelt). Zsúfolt nézetben a fontosabb kap előbb feliratot. |
 
-### A tartalom felépítése
+### A szöveges mezők felépítése
 
-A `tartalom` két részből áll: **## Röviden** (rövid leírás) és szerzőknél **## Főbb művei** (lista).
+Mindkét szöveges mező Markdown: `# Címsor`, `## Alcím`, `### Kisebb alcím`, `**félkövér**`, `*dőlt*`, `- lista`,
+`1. számozott lista`, `> idézet`, `---` elválasztó, `[link](url)`, `![kép](url)`. Új sor a JSON-ban: `\n`.
+
+- **`roviden`** (panel): egy-két mondatos leírás címsor nélkül (a panel nem ír ki „Röviden” címet), szerzőknél
+  utána `## Főbb művei` és a lista. Korstílusoknál itt van a `## Jellemzők` és a `## Főbb képviselők` is.
+- **`tartalom`** (tananyag-nézet): a teljes tananyag, szabadon tagolva. A bejegyzés címét nem kell beleírni, mert a
+  fejléc mutatja; érdemes `# Címsor`-ral kezdeni a fejezeteket.
+
 Születési és halálozási helyek nem szerepelnek; a dátumok a panel fejlécében, az `ido` mezőből jelennek meg.
 
 ### Idő megadása
@@ -81,7 +95,8 @@ Születési és halálozási helyek nem szerepelnek; a dátumok a panel fejléc�
   "korstilus": "romantika",
   "ido": { "tol": "1823-01-01", "ig": "1849-07-31" },
   "szerkeszto": "Gellért",
-  "tartalom": "## Röviden\nAz 1848-as forradalom költője...\n\n## Főbb művei\n- János vitéz (1845)\n- Nemzeti dal (1848)"
+  "roviden": "Az 1848-as forradalom költője...\n\n## Főbb művei\n- János vitéz (1845)\n- Nemzeti dal (1848)",
+  "tartalom": "# Élete\nPetőfi Sándor 1823-ban született...\n\n# Költészete\n..."
 }
 ```
 
@@ -115,7 +130,7 @@ jelenik meg, finoman beúszva, és a panel bezárásakor eltűnik:
 | `szin` | Fő szín: ez színezi a sávot és a hozzá tartozó szerzők vonalát. |
 | `masodlagosSzin` | Másodlagos szín a palettáról. Most nem jelenik meg; tartalék sötét módhoz vagy ott, ahol kontrasztot kell teremteni. |
 | `idoszak` | Oldalanként az időszak: `{"magyar": {"tol": "1818", "ig": "1865"}, "vilag": {...}}` |
-| `tartalom`, `szerkeszto`, `anyag` | Mint a bejegyzéseknél. |
+| `roviden`, `tartalom`, `szerkeszto` | Mint a bejegyzéseknél (`roviden` kötelező, `tartalom` lehet üres). |
 
 **A színek egyetlen helye a korstílusok adatfájljai.** A kódban és a CSS-ben nincs korstílus-szín; a program
 mindent innen olvas (a `js/konfig.js` csak egy semleges tartalékszínt tartalmaz arra az esetre, ha egy
@@ -198,8 +213,8 @@ A szerzők és események gyorsan zsúfolttá válnak, ezért helytakarékos és
 
 - **Reszponzív**, telefonon is kényelmes: húzás (pöccintés lendülettel) és két ujjas csíptetéses nagyítás az idővonalon; a részletes panel telefonon alulról felcsúszó lapként jelenik meg.
 - **Régebbi gépeken is gördülékeny**: nincs keretrendszer és nincs nehéz könyvtár; a mozgatás csak CSS `transform`-mal mozgatja az elemeket, a rajzolás képkockánként legfeljebb egyszer fut (`requestAnimationFrame`), a bejegyzések elrendezését csak nagyításkor számolja újra.
-- **Érthető, bővíthető szerkezet**: sima JavaScript fájlok, mindegyik egy feladatért felel (adatbetöltés, idő-kezelés, Markdown, idővonal-rajzolás, gesztusok, részletes panel). Nincs build lépés, a kód magyar megjegyzésekkel.
-- **Új esemény hozzáadása nagyon egyszerű**: egy JSON fájl bemásolása a `bejegyzesek` mappába, majd a `frissites.py` futtatása (ez ellenőrzi is a fájlt és megmondja, ha valami hiányzik). Kész sablon: `adatok/SABLON.json`.
+- **Érthető, bővíthető szerkezet**: sima JavaScript fájlok, mindegyik egy feladatért felel (adatbetöltés, idő-kezelés, Markdown, idővonal-rajzolás, gesztusok, részletes panel, tananyag-nézet). Nincs build lépés, a kód magyar megjegyzésekkel.
+- **Új esemény hozzáadása nagyon egyszerű**: egy JSON fájl bemásolása a `bejegyzesek` mappába, majd a `frissites.py` futtatása (ez ellenőrzi is a fájlt és megmondja, ha valami hiányzik; ismeretlen vagy megszűnt mezőre, pl. a régi `anyag`-ra, figyelmeztet). Kész sablon: `adatok/SABLON.json`.
 
 ## Alapadatok
 

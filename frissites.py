@@ -17,8 +17,11 @@ ALAP = Path(__file__).resolve().parent
 ADATOK = ALAP / "adatok"
 BEJ = ADATOK / "bejegyzesek"
 KOR = ADATOK / "korstilusok"
-KOR_KOTELEZO = ["nev", "szin", "idoszak", "tartalom", "szerkeszto"]
-KOTELEZO = ["cim", "ikon", "oldal", "korstilus", "ido", "tartalom", "szerkeszto"]
+KOR_KOTELEZO = ["nev", "szin", "idoszak", "roviden", "szerkeszto"]
+KOTELEZO = ["cim", "ikon", "oldal", "korstilus", "ido", "roviden", "szerkeszto"]
+# Ismert mezők: ami ezeken kívül van egy fájlban, arra figyelmeztetés jön (pl. elírás vagy régi mező).
+ISMERT = set(KOTELEZO) | {"idoSzoveg", "tartalom", "fontossag"}
+KOR_ISMERT = set(KOR_KOTELEZO) | {"masodlagosSzin", "tartalom"}
 DATUM = re.compile(r"^-?\d{1,4}(-\d{2}(-\d{2})?)?$")
 
 
@@ -26,8 +29,25 @@ def datum_ok(s):
     return isinstance(s, str) and DATUM.match(s.strip()) is not None
 
 
-def ellenoriz(nev, d, kulcsok):
+def szoveg_hibak(d):
+    """A "roviden" és a "tartalom" Markdown szöveg; a "tartalom" lehet üres (akkor a tananyag „hamarosan” jön)."""
     hibak = []
+    for m in ("roviden", "tartalom"):
+        if m in d and not isinstance(d[m], str):
+            hibak.append(f'a "{m}" mező szöveg legyen (Markdown, új sor: \\n)')
+    return hibak
+
+
+def figyelmeztet(hely, d, ismert):
+    for m in sorted(set(d) - ismert):
+        if m == "anyag":
+            print(f'FIGYELEM  {hely}: az "anyag" mező megszűnt; a teljes tananyag a "tartalom" mezőbe kerül (Markdown)')
+        elif not m.startswith("_"):
+            print(f'FIGYELEM  {hely}: ismeretlen mező: "{m}" (elírás?)')
+
+
+def ellenoriz(nev, d, kulcsok):
+    hibak = szoveg_hibak(d)
     for m in KOTELEZO:
         if m not in d or d[m] in ("", None, []):
             hibak.append(f"hiányzó mező: {m}")
@@ -56,9 +76,12 @@ def main():
             d = json.loads(p.read_text(encoding="utf-8"))
         except json.JSONDecodeError as e:
             print(f"HIBA  korstilusok/{p.name}: nem érvényes JSON ({e})"); hibas += 1; continue
-        hiany = [m for m in KOR_KOTELEZO if not d.get(m)]
-        if hiany:
-            print(f"HIBA  korstilusok/{p.name}: hiányzó mező: {', '.join(hiany)}"); hibas += 1; continue
+        hibak = [f"hiányzó mező: {m}" for m in KOR_KOTELEZO if not d.get(m)] + szoveg_hibak(d)
+        if hibak:
+            for h in hibak:
+                print(f"HIBA  korstilusok/{p.name}: {h}")
+            hibas += 1; continue
+        figyelmeztet(f"korstilusok/{p.name}", d, KOR_ISMERT)
         d["kulcs"] = p.stem
         korstilusok.append(d)
         korFajlok.append(f"korstilusok/{p.name}")
@@ -77,6 +100,7 @@ def main():
             for h in hibak:
                 print(f"HIBA  {p.name}: {h}")
             continue
+        figyelmeztet(p.name, d, ISMERT)
         rel = f"bejegyzesek/{p.name}"
         fajlok.append(rel)
         d["_fajl"] = rel

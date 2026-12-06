@@ -55,7 +55,7 @@
         idoAdat: ido,
         rovidIdo: ido.rovid = I.ido.rovid(ido),
         hosszuIdo: b.idoSzoveg || I.ido.hosszu(ido),
-        keresoSzoveg: normal(b.cim + ' ' + (b.tartalom || '') + ' ' + ks.map(k => korstilusok[k] ? korstilusok[k].nev : k).join(' '))
+        keresoSzoveg: normal(b.cim + ' ' + (b.roviden || '') + ' ' + ks.map(k => korstilusok[k] ? korstilusok[k].nev : k).join(' '))
       }));
     }
     bejegyzesek.sort((a, b) => a.idoAdat.tol - b.idoAdat.tol);

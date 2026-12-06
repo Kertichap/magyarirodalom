@@ -235,6 +235,44 @@ button, input { font: inherit; color: inherit; }
 a.anyaggomb:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(30,25,15,.18); }
 .anyaggomb.tiltott { background: var(--vonal); color: var(--halvany); cursor: default; font-weight: 600; }
 
+/* ---------- Tananyag-nézet (teljes oldalas olvasónézet) ---------- */
+.tananyag {
+  position: fixed; inset: 0; z-index: 20; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  background: var(--hatter); opacity: 0; visibility: hidden; transform: translateY(14px);
+  transition: opacity .25s ease, transform .3s cubic-bezier(.2,.7,.2,1), visibility 0s .3s;
+}
+.tananyag.nyitva { opacity: 1; visibility: visible; transform: none; transition: opacity .25s ease, transform .3s cubic-bezier(.2,.7,.2,1); }
+.tananyag-sav {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; padding: 10px 16px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  background: rgba(253,252,247,.92); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-bottom: 1px solid var(--vonal);
+}
+.tananyag-vissza {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: 20px;
+  background: none; cursor: pointer; font-size: 17px; color: var(--tinta);
+}
+.tananyag-vissza:hover { background: var(--vonal); }
+.tananyag-lap { max-width: 720px; margin: 0 auto; padding: 48px 28px calc(72px + env(safe-area-inset-bottom)); }
+.tananyag-fej { position: relative; padding-top: 22px; margin-bottom: 8px; }
+.tananyag-fej[style]::before { content: ""; position: absolute; left: 0; top: 0; width: 72px; height: 6px; border-radius: 1px; background: var(--szin); }
+.tananyag-fej h1 { font: 800 clamp(36px, 6vw, 56px)/1.02 var(--betu); letter-spacing: -.01em; margin: 0 0 12px; }
+.tananyag-fej .panel-ido { font-size: 20px; }
+.tananyag-fej .panel-kor { font-size: 17px; }
+.tananyag-szoveg { border-top: 1px solid var(--vonal); margin-top: 22px; padding-top: 8px; font-size: 21px; line-height: 1.6; font-variant-numeric: oldstyle-nums; }
+.tananyag-szoveg h2 { font: 800 32px/1.15 var(--betu); margin: 44px 0 10px; letter-spacing: -.005em; }
+.tananyag-szoveg h3 { font: 700 26px/1.2 var(--betu); margin: 34px 0 8px; }
+.tananyag-szoveg h4, .tananyag-szoveg h5 { font: 700 22px/1.25 var(--betu); margin: 26px 0 6px; }
+.tananyag-szoveg p { margin: 14px 0; }
+.tananyag-szoveg ul, .tananyag-szoveg ol { padding-left: 26px; margin: 12px 0; }
+.tananyag-szoveg li { margin: 4px 0; }
+.tananyag-szoveg blockquote { margin: 22px 0; padding: 2px 0 2px 20px; border-left: 2px solid var(--tinta); font-style: italic; }
+.tananyag-szoveg img { max-width: 100%; height: auto; display: block; margin: 22px auto; border-radius: 4px; }
+.tananyag-szoveg a { color: inherit; text-underline-offset: 3px; }
+.tananyag-szoveg code { font-size: .85em; background: var(--vonal); padding: 1px 5px; border-radius: 4px; }
+.tananyag-szoveg hr { border: 0; text-align: center; margin: 34px 0; }
+.tananyag-szoveg hr::after { content: "* * *"; letter-spacing: .5em; color: var(--halvanyabb); }
+.tananyag-szerk { margin: 40px 0 0; padding-top: 14px; border-top: 1px solid var(--vonal); font-size: 16px; color: var(--halvany); font-style: italic; }
+
 /* ---------- Telefon ---------- */
 @media (max-width: 720px) {
   body { font-size: 16px; }
@@ -253,7 +291,12 @@ a.anyaggomb:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(30,
   .panel-tartalom { margin: 0 20px; font-size: 17.5px; }
   .panel-szerk { margin: 12px 20px 0; }
   .panel-lab { padding: 16px 20px calc(20px + env(safe-area-inset-bottom)); }
+  .tananyag-sav { padding-left: 8px; }
+  .tananyag-lap { padding: 30px 20px calc(56px + env(safe-area-inset-bottom)); }
+  .tananyag-szoveg { font-size: 19px; }
+  .tananyag-szoveg h2 { font-size: 27px; margin-top: 36px; }
+  .tananyag-szoveg h3 { font-size: 23px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .animalt .elem, .panel, .tipp { transition: none !important; }
+  .animalt .elem, .panel, .tipp, .tananyag { transition: none !important; }
 }

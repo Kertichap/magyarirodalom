@@ -101,11 +101,34 @@
       talalat.textContent = aktiv ? (db ? db + ' találat' : 'Nincs találat') : '';
     }
 
-    // --- Közvetlen link egy bejegyzésre: index.html#petofi ---
-    const hashbol = () => {
+    // --- Tananyag-nézet (teljes oldalas olvasónézet a "tartalom" mezőből) ---
+    let tananyagVisszaLehet = false;   // a panelről jöttünk-e (akkor a böngésző "Vissza" is oda visz)
+    const tananyag = I.tananyag.letrehoz($('#tananyag'), {
+      vissza: () => {
+        if (tananyagVisszaLehet) return history.back();
+        history.replaceState(null, '', location.hash.replace(/\/tananyag$/, ''));
+        tananyag.zar();
+      },
+      valasztKor: kulcs => { if (adat.korstilusok[kulcs]) location.hash = 'kor-' + kulcs; }
+    });
+
+    // --- Közvetlen link: index.html#petofi, #kor-romantika, és a tananyagra: #petofi/tananyag ---
+    const hashbol = ev => {
       const h = decodeURIComponent(location.hash.slice(1));
-      if (h.startsWith('kor-') && adat.korstilusok[h.slice(4)]) return valasztKor(adat.korstilusok[h.slice(4)]);
-      if (byId[h]) valaszt(byId[h], true);
+      const [alap, resz] = h.split('/');
+      const kor = alap.startsWith('kor-') && adat.korstilusok[alap.slice(4)];
+      const cel = kor || byId[alap];
+      if (!cel) return tananyag.zar();
+      // A panel ezt mutassa (ha már ezt mutatja, ne mozduljon az idővonal)
+      if (panel.aktualis() !== cel) { if (kor) valasztKor(kor); else valaszt(cel, true); }
+      if (resz === 'tananyag' && I.tananyag.van(cel)) {
+        history.replaceState(null, '', '#' + h);   // a valaszt() a címet '#azonosito'-ra írta vissza
+        tananyagVisszaLehet = !!(ev && ev.oldURL && decodeURIComponent(new URL(ev.oldURL).hash.slice(1)) === alap);
+        tananyag.nyit(panel.leiro(cel));
+      } else {
+        if (resz) history.replaceState(null, '', '#' + alap);
+        tananyag.zar();
+      }
     };
     window.addEventListener('hashchange', hashbol);
     hashbol();

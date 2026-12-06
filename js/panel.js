@@ -17,7 +17,7 @@
     }
     const esc = I.markdown.esc;
 
-    // Közös panel-váz: fejléc (fajta, cím, idő, korstílus), Markdown tartalom, szerkesztő, tananyag-gomb.
+    // Közös panel-váz: fejléc (fajta, cím, idő, korstílus), rövid leírás ("roviden"), szerkesztő, tananyag-gomb.
     function kirajzol(o) {
       panel.innerHTML =
         '<div class="panel-fogo" aria-hidden="true"></div>' +
@@ -28,11 +28,12 @@
           '<p class="panel-ido">' + o.idoHtml + '</p>' +
           (o.korHtml ? '<p class="panel-kor">' + o.korHtml + '</p>' : '') +
         '</div>' +
-        '<div class="panel-tartalom">' + I.markdown.render(o.tartalom) + '</div>' +
+        '<div class="panel-tartalom">' + I.markdown.render(o.roviden) + '</div>' +
         (o.szerkeszto ? '<p class="panel-szerk">Szerkesztette: ' + esc(o.szerkeszto) + '</p>' : '') +
-        // Nagy gomb a teljes tananyaghoz (az "anyag" mező). Ha még nincs anyag, letiltva látszik.
-        '<div class="panel-lab">' + (o.anyag
-          ? '<a class="anyaggomb" href="' + esc(/^\s*javascript:/i.test(o.anyag) ? '#' : o.anyag) + '">Tovább a tananyaghoz <span aria-hidden="true">→</span></a>'
+        // Nagy gomb a teljes tananyaghoz (a "tartalom" mező, külön olvasónézetben: #azonosito/tananyag).
+        // Ha még nincs tananyag, letiltva látszik.
+        '<div class="panel-lab">' + (I.tananyag.van(o)
+          ? '<a class="anyaggomb" href="#' + esc(o.hash) + '/tananyag">Tovább a tananyaghoz <span aria-hidden="true">→</span></a>'
           : '<span class="anyaggomb tiltott" aria-disabled="true">Tananyag hamarosan</span>') +
         '</div>';
       panel.scrollTop = 0;
@@ -40,31 +41,31 @@
       panel.setAttribute('aria-hidden', 'false');
     }
 
-    // Egy bejegyzés (szerző, esemény, mű)
-    function nyit(e) {
-      aktualis = e;
-      const ks = e.korstilusok.map((k, i) => {
+    // A megjelenítéshez szükséges adatok egy bejegyzésből (szerző, esemény, mű) vagy egy korstílusból.
+    // A tananyag-nézet is ezt használja, hogy a fejléce ugyanígy nézzen ki.
+    function leiro(x) {
+      if (x.kulcs) {   // korstílus
+        const oldalak = [['magyar', 'Magyar irodalom'], ['vilag', 'Világirodalom']].filter(([o]) => x.idoAdat[o])
+          .map(([o, nev]) => '<span class="idosor"><span>' + nev + ':</span> ' + esc(I.ido.rovid(x.idoAdat[o])) + '</span>').join('');
+        return {
+          ikon: 'korszak', fajta: 'Korstílus', cim: x.nev, idoHtml: oldalak, szin: x.szin,
+          roviden: x.roviden, tartalom: x.tartalom, szerkeszto: x.szerkeszto, hash: 'kor-' + x.kulcs
+        };
+      }
+      const ks = x.korstilusok.map((k, i) => {
         const ko = adat.korstilusok[k];
-        return '<button type="button" class="korcimke" data-kor="' + esc(k) + '">' + (I.konfig.szinkodolas ? '<i style="background:' + e.szinek[i] + '"></i>' : '') + esc(ko ? ko.nev : k) + '</button>';
+        return '<button type="button" class="korcimke" data-kor="' + esc(k) + '">' + (I.konfig.szinkodolas ? '<i style="background:' + x.szinek[i] + '"></i>' : '') + esc(ko ? ko.nev : k) + '</button>';
       }).join('<span class="nyil">→</span>');
-      const nev = I.ikonok.nev(e.ikon);
-      kirajzol({
-        ikon: e.ikon, fajta: (nev ? nev + ' · ' : '') + (e.oldal === 'magyar' ? 'Magyar irodalom' : 'Világirodalom'),
-        cim: e.cim, idoHtml: esc(e.hosszuIdo), korHtml: ks, szin: I.konfig.szinkodolas && e.szinek.length > 1 ? 'linear-gradient(90deg,' + e.szinek.join(',') + ')' : (I.konfig.szinkodolas ? e.szinek[0] : null),
-        tartalom: e.tartalom, szerkeszto: e.szerkeszto, anyag: e.anyag
-      });
+      const nev = I.ikonok.nev(x.ikon);
+      return {
+        ikon: x.ikon, fajta: (nev ? nev + ' · ' : '') + (x.oldal === 'magyar' ? 'Magyar irodalom' : 'Világirodalom'),
+        cim: x.cim, idoHtml: esc(x.hosszuIdo), korHtml: ks, szin: I.konfig.szinkodolas && x.szinek.length > 1 ? 'linear-gradient(90deg,' + x.szinek.join(',') + ')' : (I.konfig.szinkodolas ? x.szinek[0] : null),
+        roviden: x.roviden, tartalom: x.tartalom, szerkeszto: x.szerkeszto, hash: x.id
+      };
     }
 
-    // Egy korstílus
-    function nyitKor(k) {
-      aktualis = k;
-      const oldalak = [['magyar', 'Magyar irodalom'], ['vilag', 'Világirodalom']].filter(([o]) => k.idoAdat[o])
-        .map(([o, nev]) => '<span class="idosor"><span>' + nev + ':</span> ' + esc(I.ido.rovid(k.idoAdat[o])) + '</span>').join('');
-      kirajzol({
-        ikon: 'korszak', fajta: 'Korstílus', cim: k.nev, idoHtml: oldalak, szin: k.szin,
-        tartalom: k.tartalom, szerkeszto: k.szerkeszto, anyag: k.anyag
-      });
-    }
+    // Egy bejegyzés vagy egy korstílus megnyitása
+    function nyit(x) { aktualis = x; kirajzol(leiro(x)); }
 
     function zar() {
       if (!aktualis) return;
@@ -96,7 +97,7 @@
       if (d > 90) zar();
     });
 
-    return { nyit, nyitKor, zar, aktualis: () => aktualis, oldal: () => oldal, oldalBeallit, szelesseg: () => panel.offsetWidth };
+    return { nyit, nyitKor: nyit, leiro, zar, aktualis: () => aktualis, oldal: () => oldal, oldalBeallit, szelesseg: () => panel.offsetWidth };
   }
 
   I.panel = { letrehoz };
