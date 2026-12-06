@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Irodalmi idővonal</title>
+<meta name="description" content="Interaktív irodalmi idővonal középiskolásoknak: magyar és világirodalom egymás mellett.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/stilus.css">
+</head>
+<body>
+<main class="szinpad">
+  <h1 class="rejtett-cim">Irodalmi idővonal</h1>
+  <div id="idovonal" class="idovonal" tabindex="0" aria-label="Idővonal. Húzással mozgatható, görgetéssel nagyítható, nyilakkal is mozgatható."></div>
+
+  <!-- lebegő kereső: az ikonra kattintva nyílik ki -->
+  <div id="kereses" class="kereses lebego">
+    <button type="button" id="keresoGomb" class="ikongomb" aria-label="Keresés" aria-expanded="false" aria-controls="kereso">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    </button>
+    <input id="kereso" type="search" placeholder="Szerző, mű, esemény…" aria-label="Keresés szerzőre, műre, eseményre" autocomplete="off" tabindex="-1">
+    <span id="talalat" class="talalat" aria-live="polite"></span>
+  </div>
+
+  <!-- lebegő menü középen alul -->
+  <nav class="menu lebego" aria-label="Nagyítás">
+    <button type="button" class="ikongomb" id="kicsinyit" aria-label="Kicsinyítés">−</button>
+    <button type="button" class="szoveggomb" id="teljes">Teljes nézet</button>
+    <button type="button" class="ikongomb" id="nagyit" aria-label="Nagyítás">+</button>
+  </nav>
+
+  <p id="tipp" class="tipp"><span class="asztal">Görgess a nagyításhoz, húzd a mozgatáshoz</span><span class="telefon">Csíptess a nagyításhoz, húzd a mozgatáshoz</span></p>
+  <p class="szerzo-jel">Garamhegyi Gellért</p>
+  <aside id="panel" class="panel" aria-hidden="true" aria-live="polite"></aside>
+</main>
+
+<!-- Szerver nélküli használathoz (frissites.py készíti). Ha hiányzik, az oldal a JSON fájlokat tölti be. -->
+<script src="adatok/adatok.js"></script>
+<script src="js/konfig.js"></script>
+<script src="js/ido.js"></script>
+<script src="js/markdown.js"></script>
+<script src="js/ikonok.js"></script>
+<script src="js/betoltes.js"></script>
+<script src="js/idovonal.js"></script>
+<script src="js/gesztusok.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
