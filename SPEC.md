@@ -30,6 +30,12 @@ Az alapja egy **kétoldalú idővonal**:
 - Kattintás egy bejegyzésre: részletes panel nyílik a tartalommal (címsorok, alcímek, listák). A panel alján
   egyetlen nagy gomb vezet át a bejegyzés tényleges tananyagához (`anyag` mező). Előző/következő és
   „mutasd az idővonalon” gomb nincs.
+- **A panel oldala (asztali nézet):** a panel nem takarhatja el azt, amire kattintottunk. Ha a kattintott bejegyzés
+  (vagy korstílus időszaka) a képernyő jobb felén van, a panel balról csúszik be, egyébként jobbról. Ha a kattintott
+  pont így is a panel alá esne (keskeny ablak), az idővonal nagyítás nélkül a szabad rész közepére úszik. Nyitott
+  panel nem ugrik át a másik oldalra, amikor másik bejegyzésre kattintunk; csak bezárás után dönt újra.
+  Kereséssel vagy közvetlen linkkel nyitva jobbról nyílik, és a bejegyzés a panel melletti szabad részre úszik.
+  Telefonon a panel továbbra is alulról felcsúszó lap.
 - Az ikon a bejegyzés mellett jelzi a fajtáját (szerző, esemény, mű …).
 
 ## Adatok
@@ -95,9 +101,11 @@ jelenik meg, finoman beúszva, és a panel bezárásakor eltűnik:
   végén rövid végjellel;
 - mögötte a tengelytől kifelé elhalványuló, nagyon halvány háttér ugyanebben a színben;
 - egy kis lekerekített felirat: „Magyar irodalom: 1818–1865” / „Világirodalom: 1813–1858”. Ha az időszak eleje balra
-  kilóg a képből, a felirat a látható rész elején marad (az oldalcím mellett).
+  kilóg a képből, a felirat a látható rész elején marad (az oldalcím mellett, vagy ha a panel bal oldalon nyílt, a panel
+  szélénél).
 - Ha a korstílusnak csak az egyik oldalra van időszaka (pl. antikvitás), csak az az oldal jelenik meg.
-- Ha az időszak nem látszik egészen, az idővonal odaúszik, hogy mindkét oldal elférjen a nyitott panel mellett.
+- Ha az időszak nem látszik egészen, az idővonal odaúszik, hogy mindkét oldal elférjen a nyitott panel mellett
+  (a panel oldalától függően a képernyő bal vagy jobb szabad részén).
 - A végjelek és a felirat kerete a korstílus színének kissé sötétített változata, hogy a világos színek
   (pl. reneszánsz) is jól látsszanak.
 
@@ -145,7 +153,8 @@ Irány: Gellért vázlata (`terv-vazlat.png`). Ez csak durva ötlet, de ezt az i
 - **Elegáns talpas (serif) betű: Abhaya Libre** a fő betűtípus mindenhol.
 - **Nagyon finom törtfehér háttér.**
 - **A képernyő vízszintes szélességét a lehető legjobban kihasználjuk**: az idővonal kitölti a teljes
-  szélességet, nincs oldalsáv; a részletes panel csak megnyitáskor csúszik be.
+  szélességet, nincs oldalsáv; a részletes panel csak megnyitáskor csúszik be, arról az oldalról, ahol nem takarja
+  a kattintott bejegyzést (lásd: A panel oldala).
 - **Színkódolás bekapcsolva:** a szerzők és események vonala a korstílusuk színét kapja; a korstílusok neve
   kattintható szövegként a tengely alatt áll (lásd: Korstílusok).
 

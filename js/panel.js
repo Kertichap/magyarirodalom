@@ -1,8 +1,20 @@
 /* Részletes panel: egy bejegyzés teljes tartalma.
-   Asztali gépen jobbról csúszik be, telefonon alulról felcsúszó lap. */
+   Asztali gépen jobbról vagy balról csúszik be (az app.js dönti el, hogy ne takarja a kattintott bejegyzést),
+   telefonon alulról felcsúszó lap. */
 (function (I) {
   function letrehoz(panel, adat, opciok) {
-    let aktualis = null;
+    let aktualis = null, oldal = 'jobb';
+
+    // Melyik oldalon nyíljon ('jobb' vagy 'bal'). Csak csukott panelnél vált, átmenet nélkül,
+    // hogy ne csússzon át a képernyőn.
+    function oldalBeallit(o) {
+      if (aktualis || o === oldal) return;
+      oldal = o;
+      panel.style.transition = 'none';
+      panel.classList.toggle('bal', o === 'bal');
+      void panel.offsetWidth;
+      panel.style.transition = '';
+    }
     const esc = I.markdown.esc;
 
     // Közös panel-váz: fejléc (fajta, cím, idő, korstílus), Markdown tartalom, szerkesztő, tananyag-gomb.
@@ -84,7 +96,7 @@
       if (d > 90) zar();
     });
 
-    return { nyit, nyitKor, zar, aktualis: () => aktualis };
+    return { nyit, nyitKor, zar, aktualis: () => aktualis, oldal: () => oldal, oldalBeallit, szelesseg: () => panel.offsetWidth };
   }
 
   I.panel = { letrehoz };

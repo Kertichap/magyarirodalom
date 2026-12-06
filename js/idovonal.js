@@ -103,6 +103,16 @@
     let korKiem = [];   // a kiválasztott korstílus időszakai (oldalanként egy), lásd kijelolKor
     let tickTol = 0, tickIg = 0, tickK = 0, animacio = null, yCel = 0;
     let oldalCimkeSzel = 0;   // a bal oldali oldalcímek jobb széle (px), ehhez igazodnak a ragadós feliratok
+    let panelHely = null;     // a nyitott részletes panel: { oldal: 'bal' | 'jobb', szel: px }; null, ha nincs (vagy telefonon)
+    // A képernyő panel által nem takart része (px): ide igazodik a „mutasd” és a korstílus-kiemelés.
+    const szabadTer = () => !panelHely ? [0, W] : panelHely.oldal === 'bal' ? [panelHely.szel, W] : [0, W - panelHely.szel];
+    // A [a, b] egységtartományt animálva a képernyő [L, R] px-sávjára illeszti.
+    function illeszt(a, b, L, R) {
+      const k1 = Math.min(W / K.minTartomany, (R - L) / Math.max(b - a, 1e-9));
+      animacio = { kezd: performance.now(), ido: 450, k0: n.k, k1, c0: n.t0 + tartomany() / 2, c1: a - L / k1 + W / k1 / 2 };
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) animacio.ido = 1;
+      kerKeret();
+    }
     const tartomany = () => W / n.k;
     // Induló nézet: 1000–2000 kitölti a képernyőt, balról belóg a sűrített rész.
     function alapEgyseg() {
@@ -280,7 +290,7 @@
       // a kiválasztott korstílus évszám-feliratai: az időszak elején, de ha az balra kilóg, a látható rész elején
       // maradnak (a bal oldali „Magyar irodalom” / „Világirodalom” cím mellett), amíg az időszakon belül férnek
       for (const s of korKiem) {
-        const bal = n.t0 * n.k + oldalCimkeSzel + 16;
+        const bal = n.t0 * n.k + Math.max(oldalCimkeSzel, szabadTer()[0]) + 16;   // bal oldali panel mellett annak szélén
         const x = Math.max(s.u0 * n.k + 2, Math.min(bal, s.u1 * n.k - s.feliratSzel - 2));
         s.f.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
       }
@@ -363,11 +373,33 @@
       teljesNezet() { api.alapnezet(); },   // a fő rész (1000–2000) a képernyő teljes szélességén
       kozepre: px => n.t0 + px / n.k,
       szelesseg: () => W,
+      // A bejegyzés odaúszik, a nyitott panel mellé (a szabad részbe).
       mutat(e) {
-        const t = tartomany(), a = e.u0, b = e.u1;
-        if (a >= n.t0 && b <= n.t0 + t && t < Math.max(b - a, 8) * 40) return;
+        const [L, R] = szabadTer(), lo = n.t0 + L / n.k, hi = n.t0 + R / n.k, a = e.u0, b = e.u1;
+        if (a >= lo && b <= hi && hi - lo < Math.max(b - a, 8) * 40) return;
         const hossz = Math.max(b - a, 8), kozep = (a + b) / 2;
-        api.ugrikEgyseg(kozep - hossz * 1.2, kozep + hossz * 1.2);
+        illeszt(kozep - hossz * 1.2, kozep + hossz * 1.2, L, R);
+      },
+      // Hol látszik most egy bejegyzés a képernyőn (px, a látható részének közepe)? null, ha nem látszik.
+      kepernyoX(e) {
+        const a = Math.max(e.u0 * n.k, n.t0 * n.k), b = Math.min(e.u1 * n.k, n.t0 * n.k + W);
+        return b >= a ? (a + b) / 2 - n.t0 * n.k : null;
+      },
+      // Ugyanez egy korstílus időszakára (mindkét oldal együtt).
+      korKepernyoX(kulcs) {
+        const k = adat.korstilusok[kulcs], ik = k && Object.values(k.idoAdat);
+        if (!ik || !ik.length) return null;
+        const a = Math.max(Math.min(...ik.map(i => U(i.tol))) * n.k, n.t0 * n.k), b = Math.min(Math.min(vege, Math.max(...ik.map(i => U(i.ig)))) * n.k, n.t0 * n.k + W);
+        return b >= a ? (a + b) / 2 - n.t0 * n.k : null;
+      },
+      // A nyitott panel helye; ehhez igazodik a mutat, a mutatKor és a korstílus-felirat.
+      panel(hely) { panelHely = hely || null; kerKeret(); },
+      // Ha a képernyő x pontja (px) a panel alá esne, az idővonal (nagyítás nélkül) a szabad rész közepére úszik.
+      lathatova(x) {
+        const [L, R] = szabadTer();
+        if (x == null || (x >= L + 40 && x <= R - 40)) return;
+        const u = n.t0 + x / n.k, d = (R - L) / 2 / n.k;
+        illeszt(u - d, u + d, L, R);
       },
       kijelol(e) {
         if (kijelolt) kijelolt.dom.classList.remove('kijelolt');
@@ -396,15 +428,15 @@
         kellElrendezes = true; kerKeret();
       },
       // Ha a korstílus (mindkét oldali) időszaka nem látszik egészen, odaúszik, hogy elférjen
-      // (a nyitott részletes panel mellett, asztali nézetben).
+      // (a nyitott részletes panel mellett, a képernyő szabad részén).
       mutatKor(kulcs) {
         const k = adat.korstilusok[kulcs], ik = k && Object.values(k.idoAdat);
         if (!ik || !ik.length) return;
         const a = Math.min(...ik.map(i => U(i.tol))), b = Math.min(vege, Math.max(...ik.map(i => U(i.ig))));
-        const panelSzel = W > 700 ? Math.min(460, W * 0.92) : 0, szabad = W - panelSzel;
-        if (a >= n.t0 && b <= n.t0 + szabad / n.k) return;
+        const [L, R] = szabadTer();
+        if (a >= n.t0 + L / n.k && b <= n.t0 + R / n.k) return;
         const m = (b - a) * 0.06 + K.vegMargo / n.k;
-        api.ugrikEgyseg(a - m, a - m + (b - a + 2 * m) * W / szabad);
+        illeszt(a - m, b + m, L, R);
       },
       // keresés: aki nem felel meg, halványabb; aki igen, előbb kap feliratot
       halvanyit(feltetel) {

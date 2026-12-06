@@ -23,29 +23,41 @@
       valaszt: (e, mutasd) => valaszt(e, mutasd),
       valasztKor: k => valasztKor(k),
       mutat: e => iv.mutat(e),
-      bezarva: () => { iv.kijelol(null); iv.kijelolKor(null); if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+      bezarva: () => { iv.panel(null); iv.kijelol(null); iv.kijelolKor(null); if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
     });
+
+    // Asztali nézetben a panel oldala: ha a kattintott bejegyzés (x, px) a képernyő jobb felén van,
+    // a panel balról nyílik, egyébként jobbról. Nyitott panel nem ugrik át a másik oldalra.
+    // Telefonon mindig alulról felcsúszó lap.
+    const telefon = () => matchMedia('(max-width: 720px)').matches;
+    function panelHelye(x) {
+      if (!telefon()) panel.oldalBeallit(x != null && x > iv.szelesseg() / 2 ? 'bal' : 'jobb');
+      iv.panel(telefon() ? null : { oldal: panel.oldal(), szel: panel.szelesseg() });
+    }
 
     function valasztKor(k) {
       iv.kijelol(null);
       iv.kijelolKor(k.kulcs);
+      panelHelye(iv.korKepernyoX(k.kulcs));
       panel.nyitKor(k);
       iv.mutatKor(k.kulcs);
       history.replaceState(null, '', '#kor-' + k.kulcs);
     }
 
-    function valaszt(e, mutasd) {
+    function valaszt(e, mutasd, kattX) {
       iv.kijelolKor(null);
       iv.kijelol(e);
+      const x = mutasd ? null : (kattX != null ? kattX : iv.kepernyoX(e));   // a kattintás helye, ha van
+      panelHelye(x);
       panel.nyit(e);
-      if (mutasd) iv.mutat(e);
+      if (mutasd) iv.mutat(e); else iv.lathatova(x);
       history.replaceState(null, '', '#' + e.id);
     }
 
     // Kattintás egy bejegyzésre vagy egy korsávra
     $('#idovonal').addEventListener('click', ev => {
       const el = ev.target.closest('.elem');
-      if (el) return valaszt(byId[el.dataset.id]);
+      if (el) return valaszt(byId[el.dataset.id], false, ev.clientX - $('#idovonal').getBoundingClientRect().left);
       const kor = ev.target.closest('[data-kor]');   // korstílus-sáv
       if (kor && adat.korstilusok[kor.dataset.kor]) return valasztKor(adat.korstilusok[kor.dataset.kor]);
       const sav = ev.target.closest('[data-tol]');   // korsáv (ha be van kapcsolva): nagyítás az időszakra

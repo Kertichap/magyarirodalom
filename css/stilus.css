@@ -190,6 +190,9 @@ button, input { font: inherit; color: inherit; }
   transform: translateX(105%); visibility: hidden; overscroll-behavior: contain;
   transition: transform .32s cubic-bezier(.2,.7,.2,1), visibility 0s .32s;
 }
+@media (min-width: 721px) {   /* ha a kattintott bejegyzés a képernyő jobb felén van, a panel balról nyílik */
+  .panel.bal { right: auto; left: 0; border-left: 0; border-right: 1px solid var(--vonal); box-shadow: 12px 0 40px rgba(30,25,15,.08); transform: translateX(-105%); }
+}
 .panel.nyitva { transform: none; visibility: visible; transition: transform .32s cubic-bezier(.2,.7,.2,1); }
 .panel-fogo { display: none; }
 .panel-fej { position: relative; padding: 28px 28px 14px; }
