@@ -30,6 +30,7 @@
       iv.kijelol(null);
       iv.kijelolKor(k.kulcs);
       panel.nyitKor(k);
+      iv.mutatKor(k.kulcs);
       history.replaceState(null, '', '#kor-' + k.kulcs);
     }
 

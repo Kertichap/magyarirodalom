@@ -98,6 +98,33 @@ button, input { font: inherit; color: inherit; }
 .korsav-felirat:hover { text-decoration: underline; text-underline-offset: 3px; }
 .korsav-felirat.kijelolt { background: var(--tinta); color: var(--hatter); }
 
+/* A kiválasztott korstílus időszaka (csak kattintásra): a tengely mentén oldalanként egy vékony színes vonal
+   végjelekkel, mögötte a tengelytől kifelé elhalványuló, nagyon halvány színes háttér, és egy évszám-felirat.
+   A szín (--korszin) a korstílus adatfájljából jön. */
+.kor-kiemeles { --korkontur: color-mix(in oklab, var(--korszin), var(--tinta) 30%); opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+.kor-kiemeles.lathato { opacity: 1; }
+.kor-idoszak { position: absolute; top: 0; height: 0; }
+.kor-idoszak .kor-mosas { position: absolute; left: 0; right: 0; opacity: .15; }
+.kor-idoszak.magyar .kor-mosas { bottom: 0; background: linear-gradient(to top, var(--korszin), transparent 75%); }
+.kor-idoszak.vilag .kor-mosas { top: 0; background: linear-gradient(to bottom, var(--korszin), transparent 75%); }
+.kor-idoszak .kor-vonal { position: absolute; left: 0; right: 0; height: 4px; background: var(--korszin); border-radius: 1px; box-shadow: 0 0 0 .5px var(--korkontur); }
+.kor-idoszak.magyar .kor-vonal { top: -5px; }
+.kor-idoszak.vilag .kor-vonal { top: 1px; }
+.kor-idoszak::before, .kor-idoszak::after { content: ""; position: absolute; width: 2px; height: 18px; background: var(--korkontur); }
+.kor-idoszak::before { left: 0; }
+.kor-idoszak::after { right: 0; }
+.kor-idoszak.magyar::before, .kor-idoszak.magyar::after { top: -18px; }
+.kor-idoszak.vilag::before, .kor-idoszak.vilag::after { top: 0; }
+.kor-idoszak-felirat {
+  position: absolute; display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px 0 7px;
+  font: 400 14px/22px var(--betu); color: var(--tinta); white-space: nowrap;
+  background: var(--hatter); border: 1px solid var(--korkontur); border-radius: 11px; font-variant-numeric: lining-nums;
+}
+.kor-idoszak-felirat b { font-weight: 700; }
+.kor-idoszak-felirat i { width: 8px; height: 8px; border-radius: 50%; background: var(--korszin); box-shadow: 0 0 0 .5px var(--korkontur); flex: none; }
+.kor-idoszak-felirat.magyar { top: -50px; }
+.kor-idoszak-felirat.vilag { top: 54px; }
+
 /* ---------- Bejegyzések ---------- */
 .elem {
   position: absolute; left: 0; height: 32px; padding: 0; margin: 0; border: 0; background: none;

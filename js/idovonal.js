@@ -19,7 +19,7 @@
     gyoker.innerHTML = '';
     const div = (cls, szulo) => { const d = document.createElement('div'); d.className = cls; (szulo || reteg).appendChild(d); return d; };
     const reteg = document.createElement('div'); reteg.className = 'reteg'; gyoker.appendChild(reteg);
-    const surR = div('suritesek'), korsavR = div('korsavok'), tengelyR = div('tengely'), vezeto = div('vezeto'), elemR = div('elemek');
+    const surR = div('suritesek'), korKiemR = div('kor-kiemeles'), korsavR = div('korsavok'), tengelyR = div('tengely'), vezeto = div('vezeto'), elemR = div('elemek');
     const tengelyVonal = div('tengely-vonal', gyoker);   // a képernyő teljes szélességén (nem a rétegben)
     // Vízjel-cím: az idővonalon egy évhez rögzítve, vele együtt mozog (nem követi a képernyőt).
     const vizjel = div('vizjel', reteg);
@@ -100,7 +100,9 @@
     let W = 0, H = 0;
     let kellElrendezes = true, keret = 0, elsoElrendezes = true;
     let kijelolt = null, kiemeltFeltetel = null;
+    let korKiem = [];   // a kiválasztott korstílus időszakai (oldalanként egy), lásd kijelolKor
     let tickTol = 0, tickIg = 0, tickK = 0, animacio = null, yCel = 0;
+    let oldalCimkeSzel = 0;   // a bal oldali oldalcímek jobb széle (px), ehhez igazodnak a ragadós feliratok
     const tartomany = () => W / n.k;
     // Induló nézet: 1000–2000 kitölti a képernyőt, balról belóg a sűrített rész.
     function alapEgyseg() {
@@ -223,6 +225,12 @@
         s.d.style.width = ((s.u1 - s.u0) * n.k - eleje).toFixed(1) + 'px';
       }
       vezetoFrissit();
+      for (const s of korKiem) {
+        s.d.style.transform = 'translate3d(' + (s.u0 * n.k).toFixed(1) + 'px,0,0)';
+        s.d.style.width = Math.max(2, (s.u1 - s.u0) * n.k).toFixed(1) + 'px';
+        // a halvány színes háttér a tengelytől a képernyő széléig ér (és kifelé elhalványul)
+        s.mosas.style.height = Math.max(0, s.oldal === 'magyar' ? yCel : H - yCel).toFixed(0) + 'px';
+      }
       if (elsoElrendezes) { elsoElrendezes = false; requestAnimationFrame(() => requestAnimationFrame(() => gyoker.classList.add('animalt'))); }
     }
 
@@ -269,6 +277,13 @@
       n.y = Math.abs(dy) < 0.5 ? yCel : n.y + dy * 0.25;
       reteg.style.transform = 'translate3d(' + (-n.t0 * n.k).toFixed(1) + 'px,' + n.y.toFixed(1) + 'px,0)';
       ragadosFeliratok();
+      // a kiválasztott korstílus évszám-feliratai: az időszak elején, de ha az balra kilóg, a látható rész elején
+      // maradnak (a bal oldali „Magyar irodalom” / „Világirodalom” cím mellett), amíg az időszakon belül férnek
+      for (const s of korKiem) {
+        const bal = n.t0 * n.k + oldalCimkeSzel + 16;
+        const x = Math.max(s.u0 * n.k + 2, Math.min(bal, s.u1 * n.k - s.feliratSzel - 2));
+        s.f.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+      }
       // korstílus-feliratok: az időszak látható részének közepén; ütközésnél a későbbi jobbra tolódik vagy elrejtőzik
       let elozoJobb = -Infinity;
       for (const s of korsavok) {
@@ -360,8 +375,37 @@
         if (kijelolt) kijelolt.dom.classList.add('kijelolt');
         kellElrendezes = true; kerKeret();
       },
-      // egy korstílus sávjainak kiemelése (ha a panelje nyitva van)
-      kijelolKor(kulcs) { for (const s of korsavok) s.felirat.classList.toggle('kijelolt', s.felirat.dataset.kor === kulcs); },
+      // Egy korstílus kiemelése (amíg a panelje nyitva van): a felirata kijelölt, az idővonalon pedig
+      // oldalanként (magyar fent, világ lent) a tengely mentén egy színes vonal mutatja, mettől meddig tart.
+      kijelolKor(kulcs) {
+        for (const s of korsavok) s.felirat.classList.toggle('kijelolt', s.felirat.dataset.kor === kulcs);
+        const k = kulcs && adat.korstilusok[kulcs];
+        korKiemR.innerHTML = '';
+        korKiem = [];
+        if (k) for (const oldal of ['magyar', 'vilag']) {
+          const i = k.idoAdat[oldal];
+          if (!i) continue;
+          const d = div('kor-idoszak ' + oldal, korKiemR), f = div('kor-idoszak-felirat ' + oldal, korKiemR);
+          korKiemR.style.setProperty('--korszin', k.szin || K.semlegesSzin);
+          d.innerHTML = '<span class="kor-mosas"></span><span class="kor-vonal"></span>';
+          f.innerHTML = '<i></i>' + (oldal === 'magyar' ? 'Magyar irodalom' : 'Világirodalom') + ': <b>' + I.markdown.esc(I.ido.rovid(i)) + '</b>';
+          korKiem.push({ oldal, d, f, mosas: d.firstChild, u0: Math.min(U(i.tol), vege), u1: Math.min(U(i.ig), vege), feliratSzel: f.offsetWidth });
+        }
+        korKiemR.classList.remove('lathato');
+        if (k) requestAnimationFrame(() => requestAnimationFrame(() => korKiemR.classList.add('lathato')));   // finom beúszás
+        kellElrendezes = true; kerKeret();
+      },
+      // Ha a korstílus (mindkét oldali) időszaka nem látszik egészen, odaúszik, hogy elférjen
+      // (a nyitott részletes panel mellett, asztali nézetben).
+      mutatKor(kulcs) {
+        const k = adat.korstilusok[kulcs], ik = k && Object.values(k.idoAdat);
+        if (!ik || !ik.length) return;
+        const a = Math.min(...ik.map(i => U(i.tol))), b = Math.min(vege, Math.max(...ik.map(i => U(i.ig))));
+        const panelSzel = W > 700 ? Math.min(460, W * 0.92) : 0, szabad = W - panelSzel;
+        if (a >= n.t0 && b <= n.t0 + szabad / n.k) return;
+        const m = (b - a) * 0.06 + K.vegMargo / n.k;
+        api.ugrikEgyseg(a - m, a - m + (b - a + 2 * m) * W / szabad);
+      },
       // keresés: aki nem felel meg, halványabb; aki igen, előbb kap feliratot
       halvanyit(feltetel) {
         kiemeltFeltetel = feltetel || null;
@@ -372,6 +416,7 @@
       ujramer() { merFeliratok(); kellElrendezes = true; kerKeret(); },
       meretez() {
         const r = gyoker.getBoundingClientRect(), regiW = W;
+        oldalCimkeSzel = Math.max(oldalCimke.magyar.getBoundingClientRect().right, oldalCimke.vilag.getBoundingClientRect().right) - r.left;
         W = r.width; H = r.height;
         if (!regiW) { const [a, b] = alapEgyseg(); n.k = W / (b - a); n.t0 = a; }
         else if (W) n.k *= W / regiW;

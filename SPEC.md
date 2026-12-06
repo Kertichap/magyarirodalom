@@ -87,6 +87,20 @@ szerzőknél látszik); csak **kattintható szövegként** szerepelnek a tengely
 megnyílik a saját panelük, ugyanúgy, mint az eseményeknél. Ha két felirat ütközne, a későbbi jobbra tolódik vagy
 elrejtőzik, nagyításkor előjön.
 
+**Az időszak kiemelése kattintásra:** amíg egy korstílus panelje nyitva van, az idővonalon látszik, mettől meddig
+tart a magyar és a világirodalomban (az `idoszak` mezőből). Állandó színes sáv nincs, a kiemelés csak kattintásra
+jelenik meg, finoman beúszva, és a panel bezárásakor eltűnik:
+
+- oldalanként (magyar fent, világ lent) egy vékony vonal a korstílus színében közvetlenül a tengely mellett, a két
+  végén rövid végjellel;
+- mögötte a tengelytől kifelé elhalványuló, nagyon halvány háttér ugyanebben a színben;
+- egy kis lekerekített felirat: „Magyar irodalom: 1818–1865” / „Világirodalom: 1813–1858”. Ha az időszak eleje balra
+  kilóg a képből, a felirat a látható rész elején marad (az oldalcím mellett).
+- Ha a korstílusnak csak az egyik oldalra van időszaka (pl. antikvitás), csak az az oldal jelenik meg.
+- Ha az időszak nem látszik egészen, az idővonal odaúszik, hogy mindkét oldal elférjen a nyitott panel mellett.
+- A végjelek és a felirat kerete a korstílus színének kissé sötétített változata, hogy a világos színek
+  (pl. reneszánsz) is jól látsszanak.
+
 | Mező | Leírás |
 |---|---|
 | `nev` | Megjelenő név (pl. „Romantika”). |
