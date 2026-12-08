@@ -221,6 +221,7 @@ button, input { font: inherit; color: inherit; }
 .panel-tartalom p { margin: 10px 0; }
 .panel-tartalom ul, .panel-tartalom ol { padding-left: 22px; margin: 8px 0; }
 .panel-tartalom li { margin: 2px 0; }
+.panel-tartalom li > :is(ul, ol) { margin: 2px 0 4px; }
 .panel-tartalom blockquote { margin: 12px 0; padding: 0 16px; border-left: 2px solid var(--tinta); font-style: italic; }
 .panel-tartalom img { max-width: 100%; }
 .panel-tartalom a { color: inherit; text-underline-offset: 3px; }
@@ -265,6 +266,12 @@ a.anyaggomb:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(30,
 .tananyag-szoveg p { margin: 14px 0; }
 .tananyag-szoveg ul, .tananyag-szoveg ol { padding-left: 26px; margin: 12px 0; }
 .tananyag-szoveg li { margin: 4px 0; }
+/* egymásba ágyazott listák: szorosabb térköz, szintenként más felsorolásjel, halvány vezetővonal */
+.tananyag-szoveg li > :is(ul, ol) { margin: 4px 0 8px; padding-left: 24px; border-left: 1px solid var(--vonal); }
+.tananyag-szoveg li > :is(ul, ol) > li { padding-left: 2px; }
+:is(.tananyag-szoveg, .panel-tartalom) ul ul { list-style-type: circle; }
+:is(.tananyag-szoveg, .panel-tartalom) ul ul ul { list-style-type: square; }
+.tananyag-szoveg li::marker { color: var(--halvany); }
 .tananyag-szoveg blockquote { margin: 22px 0; padding: 2px 0 2px 20px; border-left: 2px solid var(--tinta); font-style: italic; }
 .tananyag-szoveg img { max-width: 100%; height: auto; display: block; margin: 22px auto; border-radius: 4px; }
 .tananyag-szoveg a { color: inherit; text-underline-offset: 3px; }
