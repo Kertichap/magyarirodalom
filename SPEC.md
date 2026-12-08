@@ -13,12 +13,14 @@ A felület teljesen magyar nyelvű.
 
 - Saját, letisztult dizájn, felesleges információ nélkül. Betűtípus mindenhol **Abhaya Libre** (serif), nagyon
   finom **törtfehér háttér**.
+- A betűtípus **saját tárhelyről** töltődik (`fonts/`, woff2, 400/600/700/800, latin + latin-ext, licenc:
+  `fonts/OFL.txt`), `@font-face` a `css/stilus.css` elején; Google Fonts vagy más külső szolgáltatás nincs.
 - Középen vékony, teljes szélességű vízszintes tengely fő-, közép- és kis beosztásokkal; bal oldalt fölötte
   „Magyar irodalom”, alatta „Világirodalom” felirat. Nincs oldalsáv, az idővonal kitölti a teljes szélességet.
 - A szerzők és események vonala a **korstílusuk színét** kapja. Az ikon a bejegyzés mellett a fajtáját jelzi.
 - **Nincs fejléc.** Az „Irodalmi idővonal” cím nagy, halvány vízjel a fő rész bal felső üres részén, egy évhez
   (kb. 1060) rögzítve, az idővonallal együtt mozog.
-- Jobb alsó sarokban kicsi felirat: **Garamhegyi Gellért**.
+- Jobb alsó sarokban kicsi felirat: **Garamhegyi Gellért · Adatvédelem** (az utóbbi link az `adatvedelem.html`-re).
 - Jobb felül lebegő **keresőikon**, kattintásra kinyílik (billentyű: `/`).
 - Középen alul lebegő menü: kicsinyítés (−), Teljes nézet, nagyítás (+).
 - **Sötét mód:** a kereső melletti kerek gomb vált világos és sötét téma között (világosban hold, sötétben nap
@@ -178,6 +180,16 @@ Egy JSON fájl = egy korstílus; a fájlnév a kulcs, erre hivatkoznak a bejegyz
   rajzolás képkockánként legfeljebb egyszer (`requestAnimationFrame`), elrendezés újraszámolása csak nagyításkor.
 - **Érthető, bővíthető szerkezet:** sima JavaScript fájlok, mindegyik egy feladatért felel (lásd `OLVASSEL.md`),
   magyar megjegyzésekkel.
+
+## Adatvédelem
+
+- Nincs süti, analitika, követés, és harmadik fél felé nem megy kérés (minden fájl a saját tárhelyről jön).
+  A `localStorage`-ban csak a téma (`tema`) van, az eszközön marad.
+- `adatvedelem.html`: rövid magyar adatkezelési tájékoztató az oldal stílusában (sötét módban is): üzemeltető és
+  elérhetőség, sütik hiánya, `localStorage`, Vercel szervernaplói (IP-cím) linkkel a Vercel adatvédelmi
+  tájékoztatójára, jogok, NAIH.
+- Ha később külső elem kerül az oldalra (pl. analitika, külső kép a Markdownban, beágyazott videó), a
+  tájékoztatót frissíteni kell.
 
 ## Nem része a jelenlegi kérésnek
 
