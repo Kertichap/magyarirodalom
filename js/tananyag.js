@@ -17,7 +17,7 @@
           '<button type="button" class="tananyag-vissza"><span aria-hidden="true">←</span> Vissza az idővonalra</button>' +
         '</div>' +
         '<article class="tananyag-lap">' +
-          '<header class="tananyag-fej"' + (o.szin ? ' style="--szin:' + o.szin + '"' : '') + '>' +
+          '<header class="tananyag-fej"' + (o.szin ? ' style="' + I.tema.valtozok(o.szin) + '"' : '') + '>' +
             '<p class="panel-fajta"><span class="ikon">' + I.ikonok.html(o.ikon) + '</span>' + esc(o.fajta) + '</p>' +
             '<h1>' + esc(o.cim) + '</h1>' +
             '<p class="panel-ido">' + o.idoHtml + '</p>' +

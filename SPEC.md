@@ -128,12 +128,12 @@ jelenik meg, finoman beúszva, és a panel bezárásakor eltűnik:
 |---|---|
 | `nev` | Megjelenő név (pl. „Romantika”). |
 | `szin` | Fő szín: ez színezi a sávot és a hozzá tartozó szerzők vonalát. |
-| `masodlagosSzin` | Másodlagos szín a palettáról. Most nem jelenik meg; tartalék sötét módhoz vagy ott, ahol kontrasztot kell teremteni. |
+| `masodlagosSzin` | Másodlagos szín a palettáról. Most nem jelenik meg; tartalék ott, ahol kontrasztot kell teremteni. (Sötét módban sem ezt használjuk, hanem a fő szín automatikusan világosított változatát, lásd Kezelőfelület.) |
 | `idoszak` | Oldalanként az időszak: `{"magyar": {"tol": "1818", "ig": "1865"}, "vilag": {...}}` |
 | `roviden`, `tartalom`, `szerkeszto` | Mint a bejegyzéseknél (`roviden` kötelező, `tartalom` lehet üres). |
 
 **A színek egyetlen helye a korstílusok adatfájljai.** A kódban és a CSS-ben nincs korstílus-szín; a program
-mindent innen olvas (a `js/konfig.js` csak egy semleges tartalékszínt tartalmaz arra az esetre, ha egy
+mindent innen olvas (sötét módban ezekből számolja a világosított változatot; a `js/konfig.js` csak egy semleges tartalékszínt tartalmaz arra az esetre, ha egy
 korstílusnak nincs színe).
 
 **Színpaletta** (Gellért képe alapján, fő szín / másodlagos szín; mindkettő szerepel az adatfájlokban):
@@ -181,6 +181,15 @@ Irány: Gellért vázlata (`terv-vazlat.png`). Ez csak durva ötlet, de ezt az i
 - Az idővonal két végén rövid margó, hogy az 1000-es és a 2000-es évszám is látsszon.
 - **Kereső:** jobb felül lebegő keresőikon, kattintásra kinyílik (billentyűzeten: `/`).
 - **Lebegő menü középen alul:** kicsinyítés (−), Teljes nézet, nagyítás (+).
+- **Sötét mód:** jobb felül, a kereső mellett egy kerek gomb vált világos és sötét téma között (világosban hold,
+  sötétben nap ikon). Alapból a rendszer beállítását követi (`prefers-color-scheme`); ha a felhasználó a gombbal
+  vált, a választás a böngészőben marad (`localStorage`, kulcs: `tema`), és onnantól az számít. A témát egy apró
+  szkript a `<head>`-ben már a CSS előtt beállítja, így betöltéskor nem villan fel a rossz téma. A sötét téma meleg,
+  nem koromfekete háttér (`#1b1915`) törtfehér betűvel; a színek CSS-változókban vannak (`css/stilus.css`,
+  `:root[data-tema="sotet"]`), a működés a `js/tema.js` fájlban.
+- **Korstílus-színek sötét módban:** a színek továbbra is csak az adatfájlokban vannak. A túl sötét színekből
+  (pl. antikvitás, középkor, romantika, modernség) a program sötét módban kiszámol egy világosabb, de azonos
+  árnyalatú változatot, hogy a sötét háttéren is legalább 4:1 kontraszttal látsszanak; a világos színek változatlanok.
 
 ### Két részre osztott idővonal
 
