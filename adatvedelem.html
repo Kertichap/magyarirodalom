@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Adatkezelési tájékoztató – Irodalmi idővonal</title>
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<script>
+  /* Ugyanaz a téma, mint a főoldalon (lásd index.html, js/tema.js) */
+  (function () {
+    var t; try { t = localStorage.getItem('tema'); } catch (e) {}
+    if (t !== 'sotet' && t !== 'vilagos') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'sotet' : 'vilagos';
+    document.documentElement.setAttribute('data-tema', t);
+  })();
+</script>
+<link rel="stylesheet" href="css/stilus.css">
+<style>
+  /* A főoldal teljes képernyős elrendezése helyett sima, görgethető szöveges oldal */
+  html, body { height: auto; overflow: auto; overscroll-behavior: auto; }
+  body { display: block; }
+  .jogi { max-width: 720px; margin: 0 auto; padding: 32px 24px 64px; font-size: 18px; line-height: 1.55; }
+  .jogi .vissza { display: inline-block; margin-bottom: 28px; color: var(--halvany); text-decoration: none; }
+  .jogi .vissza:hover { color: var(--tinta); }
+  .jogi h1 { font: 800 38px/1.1 var(--betu); margin: 0 0 6px; }
+  .jogi .frissitve { margin: 0 0 28px; color: var(--halvany); font-size: 15px; }
+  .jogi h2 { font: 700 23px/1.2 var(--betu); margin: 32px 0 8px; }
+  .jogi p, .jogi ul { margin: 0 0 12px; }
+  .jogi a { color: inherit; text-underline-offset: 3px; }
+  .jogi ul { padding-left: 22px; }
+</style>
+</head>
+<body>
+<main class="jogi">
+  <a class="vissza" href="index.html">← Vissza az idővonalra</a>
+  <h1>Adatkezelési tájékoztató</h1>
+  <p class="frissitve">Utoljára frissítve: 2026. december 8.</p>
+
+  <p>Az Irodalmi idővonal (magyarirodalom.hu) ingyenes, nem kereskedelmi oktatási oldal. Nem kell regisztrálni,
+    nincs benne hirdetés, és az oldal nem gyűjt rólad személyes adatot.</p>
+
+  <h2>Ki üzemelteti az oldalt?</h2>
+  <p>Garamhegyi Gellért magánszemély.</p>
+
+  <h2>Sütik és követés</h2>
+  <ul>
+    <li>Az oldal <strong>nem használ sütiket</strong> (cookie-kat).</li>
+    <li>Nincs látogatottságmérés, analitika, közösségimédia-beépülő vagy hirdetési követés.</li>
+    <li>A betűtípus és minden egyéb fájl erről a tárhelyről töltődik be, harmadik fél (pl. Google) szervere
+      felé az oldal nem küld kérést.</li>
+  </ul>
+
+  <h2>A böngésződben tárolt beállítás</h2>
+  <p>Ha a világos/sötét mód gombbal témát váltasz, a választásod a böngésződ helyi tárolójában (localStorage,
+    kulcs: <code>tema</code>) marad meg, hogy legközelebb is így jelenjen meg az oldal. Ez az adat csak a te
+    eszközödön van, senkinek nem kerül elküldésre, és a böngésző adatainak törlésével bármikor eltávolíthatod.</p>
+
+  <h2>Tárhely és szervernaplók</h2>
+  <p>Az oldalt a <strong>Vercel Inc.</strong> (Egyesült Államok) szolgálja ki. Mint minden webszerver, a Vercel is
+    rögzíti a kérések kiszolgálásához és a visszaélések kivédéséhez szükséges technikai adatokat (például
+    IP-cím, időpont, a lekért oldal, a böngésző típusa). Ezeket az üzemeltető nem használja a látogatók
+    azonosítására. Az adatkezelés jogalapja a weboldal biztonságos működtetéséhez fűződő jogos érdek
+    (GDPR 6. cikk (1) bekezdés f) pont). A naplók kezeléséről és megőrzési idejéről a Vercel saját
+    tájékoztatója szól: <a href="https://vercel.com/legal/privacy-policy" rel="noopener">vercel.com/legal/privacy-policy</a>.</p>
+
+  <h2>Jogaid</h2>
+  <p>Kérdéssel, illetve a GDPR szerinti jogaid (tájékoztatás, hozzáférés, törlés, tiltakozás) gyakorlásához
+    fordulj az üzemeltetőhöz. Panasszal a Nemzeti Adatvédelmi és Információszabadság Hatósághoz (NAIH,
+    <a href="https://naih.hu" rel="noopener">naih.hu</a>) is fordulhatsz.</p>
+</main>
+</body>
+</html>

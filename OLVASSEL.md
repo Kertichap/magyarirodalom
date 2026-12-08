@@ -19,7 +19,9 @@ Részletes mezőleírás: `SPEC.md`.
 | Hely | Mi van benne |
 |---|---|
 | `index.html` | az oldal váza |
+| `adatvedelem.html` | adatkezelési tájékoztató |
 | `css/stilus.css` | megjelenés |
+| `fonts/` | az Abhaya Libre betűtípus (woff2) és licence |
 | `js/konfig.js` | beállítások (induló nézet, színkódolás be/ki, méretek) |
 | `js/ido.js` | dátumok értelmezése és magyar formázása |
 | `js/markdown.js` | a tartalom Markdown → HTML átalakítása |
