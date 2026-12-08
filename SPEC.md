@@ -183,7 +183,9 @@ Egy JSON fájl = egy korstílus; a fájlnév a kulcs, erre hivatkoznak a bejegyz
 
 ## Adatvédelem
 
-- Nincs süti, analitika, követés, és harmadik fél felé nem megy kérés (minden fájl a saját tárhelyről jön).
+- Nincs süti és követés, és harmadik fél felé nem megy kérés (minden fájl a saját tárhelyről jön).
+  Látogatottságmérés: Vercel Web Analytics (süti nélküli, a `/_vercel/insights/script.js` a saját domainről jön),
+  mindkét HTML oldal `<head>`-jében.
   A `localStorage`-ban csak a téma (`tema`) van, az eszközön marad.
 - `adatvedelem.html`: rövid magyar adatkezelési tájékoztató az oldal stílusában (sötét módban is): üzemeltető és
   elérhetőség, sütik hiánya, `localStorage`, Vercel szervernaplói (IP-cím) linkkel a Vercel adatvédelmi
