@@ -21,7 +21,7 @@
     function kirajzol(o) {
       panel.innerHTML =
         '<div class="panel-fogo" aria-hidden="true"></div>' +
-        '<div class="panel-fej"' + (o.szin ? ' style="--szin:' + o.szin + '"' : '') + '>' +
+        '<div class="panel-fej"' + (o.szin ? ' style="' + I.tema.valtozok(o.szin) + '"' : '') + '>' +
           '<button type="button" class="panel-bezar" aria-label="Bezárás">×</button>' +
           '<p class="panel-fajta"><span class="ikon">' + I.ikonok.html(o.ikon) + '</span>' + esc(o.fajta) + '</p>' +
           '<h2>' + esc(o.cim) + '</h2>' +
@@ -54,7 +54,7 @@
       }
       const ks = x.korstilusok.map((k, i) => {
         const ko = adat.korstilusok[k];
-        return '<button type="button" class="korcimke" data-kor="' + esc(k) + '">' + (I.konfig.szinkodolas ? '<i style="background:' + x.szinek[i] + '"></i>' : '') + esc(ko ? ko.nev : k) + '</button>';
+        return '<button type="button" class="korcimke" data-kor="' + esc(k) + '">' + (I.konfig.szinkodolas ? '<i class="szines" style="' + I.tema.valtozok(x.szinek[i]) + '"></i>' : '') + esc(ko ? ko.nev : k) + '</button>';
       }).join('<span class="nyil">→</span>');
       const nev = I.ikonok.nev(x.ikon);
       return {

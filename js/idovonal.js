@@ -42,7 +42,7 @@
       b.className = 'elem ' + e.oldal + (e.idoAdat.pont ? ' pont' : '');
       b.dataset.id = e.id;
       b.setAttribute('aria-label', e.cim + ', ' + e.rovidIdo);
-      b.innerHTML = '<span class="sav" style="background:' + savHatter(szinek(e)) + '"></span>' +
+      b.innerHTML = '<span class="sav" style="' + I.tema.valtozok(savHatter(szinek(e))) + '"></span>' +
         '<span class="cimke"><span class="ikon">' + I.ikonok.html(e.ikon) + '</span>' +
         '<span class="nev">' + I.markdown.esc(e.cim) + '</span><span class="ev">' + e.rovidIdo + '</span></span>';
       elemR.appendChild(b);
@@ -78,7 +78,7 @@
       const s = { u0: Math.min(U(i.tol), vege), u1: Math.min(U(i.ig), vege), felirat: div('korsav-felirat', korsavR) };
       s.felirat.dataset.kor = k.kulcs;
       s.felirat.title = k.nev + ' – kattints a leírásért';
-      s.felirat.innerHTML = '<i style="background:' + (k.szin || K.semlegesSzin) + '"></i>' + I.markdown.esc(k.nev);
+      s.felirat.innerHTML = '<i class="szines" style="' + I.tema.valtozok(k.szin || K.semlegesSzin) + '"></i>' + I.markdown.esc(k.nev);
       s.nev = k.nev;
       s.feliratSzel = mer(k.nev, '700 14px ' + K.betu) + 22;
       korsavok.push(s);
@@ -418,7 +418,7 @@
           const i = k.idoAdat[oldal];
           if (!i) continue;
           const d = div('kor-idoszak ' + oldal, korKiemR), f = div('kor-idoszak-felirat ' + oldal, korKiemR);
-          korKiemR.style.setProperty('--korszin', k.szin || K.semlegesSzin);
+          korKiemR.setAttribute('style', I.tema.valtozok(k.szin || K.semlegesSzin));   // --szin-v / --szin-s, a CSS választ témától függően
           d.innerHTML = '<span class="kor-mosas"></span><span class="kor-vonal"></span>';
           f.innerHTML = '<i></i>' + (oldal === 'magyar' ? 'Magyar irodalom' : 'Világirodalom') + ': <b>' + I.markdown.esc(I.ido.rovid(i)) + '</b>';
           korKiem.push({ oldal, d, f, mosas: d.firstChild, u0: Math.min(U(i.tol), vege), u1: Math.min(U(i.ig), vege), feliratSzel: f.offsetWidth });
