@@ -1,6 +1,6 @@
 /* Egyszerű, biztonságos Markdown → HTML átalakító a bejegyzések tartalmához.
    Tudja: # címsorok, bekezdés, **félkövér**, *dőlt*, `kód`, [link](url), ![kép](url),
-   - / 1. listák, > idézet, --- vonal, sor végi két szóköz = sortörés. */
+   - / 1. listák (behúzással, soronként 2 szóközzel egymásba ágyazva), > idézet, --- vonal, sor végi két szóköz = sortörés. */
 (function (I) {
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const biztonsagosUrl = u => /^(https?:|mailto:|\.{0,2}\/|[\w-]+\.|#)/i.test(u) && !/^javascript:/i.test(u) ? u : '#';
@@ -17,11 +17,31 @@
     return s;
   }
 
+  /* Listaelemek ({t, szint, szoveg}) → egymásba ágyazott <ul>/<ol>. A mélyebb szintű elem az előző elem
+     alá kerül; azonos szinten a lista fajtájának (ul/ol) váltása új listát kezd. */
+  function listaHtml(elemek) {
+    let h = '';
+    const verem = [];                       // a nyitott listák: { t, szint }
+    for (const e of elemek) {
+      while (verem.length && verem[verem.length - 1].szint > e.szint) h += '</li></' + verem.pop().t + '>';
+      const felso = verem[verem.length - 1];
+      if (felso && felso.szint === e.szint) {
+        h += '</li>';
+        if (felso.t !== e.t) { h += '</' + felso.t + '><' + e.t + '>'; felso.t = e.t; }
+      } else {
+        h += '<' + e.t + '>'; verem.push({ t: e.t, szint: e.szint });
+      }
+      h += '<li>' + sorKozi(e.szoveg);
+    }
+    while (verem.length) h += '</li></' + verem.pop().t + '>';
+    return h;
+  }
+
   function render(md) {
     const sorok = String(md || '').replace(/\r\n?/g, '\n').split('\n');
     let html = '', bek = [], lista = null, idezet = [];
     const zarBek = () => { if (bek.length) { html += '<p>' + sorKozi(bek.join('\n')) + '</p>'; bek = []; } };
-    const zarLista = () => { if (lista) { html += '<' + lista.t + '>' + lista.elemek.map(e => '<li>' + sorKozi(e) + '</li>').join('') + '</' + lista.t + '>'; lista = null; } };
+    const zarLista = () => { if (lista) { html += listaHtml(lista); lista = null; } };
     const zarIdezet = () => { if (idezet.length) { html += '<blockquote>' + render(idezet.join('\n')) + '</blockquote>'; idezet = []; } };
     const zarMind = () => { zarBek(); zarLista(); zarIdezet(); };
 
@@ -32,13 +52,14 @@
       if (!sor.trim()) { zarBek(); zarLista(); continue; }
       if ((m = sor.match(/^(#{1,4})\s+(.*)$/))) { zarMind(); const n = Math.min(m[1].length + 1, 5); html += '<h' + n + '>' + sorKozi(m[2]) + '</h' + n + '>'; continue; }
       if (/^\s*(-{3,}|\*{3,})\s*$/.test(sor)) { zarMind(); html += '<hr>'; continue; }
-      if ((m = sor.match(/^\s*([-*•]|\d+[.)])\s+(.*)$/))) {
+      if ((m = sor.match(/^(\s*)([-*•]|\d+[.)])\s+(.*)$/))) {
         zarBek();
-        const t = /\d/.test(m[1]) ? 'ol' : 'ul';
-        if (!lista || lista.t !== t) { zarLista(); lista = { t, elemek: [] }; }
-        lista.elemek.push(m[2]); continue;
+        const t = /\d/.test(m[2]) ? 'ol' : 'ul';
+        const szint = Math.floor(m[1].replace(/\t/g, '    ').length / 2);
+        if (!lista) lista = [];
+        lista.push({ t, szint, szoveg: m[3] }); continue;
       }
-      if (lista && /^\s{2,}/.test(sor)) { lista.elemek[lista.elemek.length - 1] += ' ' + sor.trim(); continue; }
+      if (lista && /^\s{2,}/.test(sor)) { lista[lista.length - 1].szoveg += ' ' + sor.trim(); continue; }
       zarLista();
       bek.push(sor);
     }

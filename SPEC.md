@@ -71,11 +71,16 @@ csak az `ikon` mező különbözteti meg őket.
 
 Mindkét szöveges mező Markdown: `# Címsor`, `## Alcím`, `### Kisebb alcím`, `**félkövér**`, `*dőlt*`, `- lista`,
 `1. számozott lista`, `> idézet`, `---` elválasztó, `[link](url)`, `![kép](url)`. Új sor a JSON-ban: `\n`.
+A listák egymásba ágyazhatók: az alpont elé szintenként 2 szóköz kerül (`- Pont\n  - Alpont\n    - Al-alpont`);
+szintenként más a felsorolásjel, és a tananyag-nézetben halvány függőleges vonal köti össze az alpontokat.
 
 - **`roviden`** (panel): egy-két mondatos leírás címsor nélkül (a panel nem ír ki „Röviden” címet), szerzőknél
   utána `## Főbb művei` és a lista. Korstílusoknál itt van a `## Jellemzők` és a `## Főbb képviselők` is.
 - **`tartalom`** (tananyag-nézet): a teljes tananyag, szabadon tagolva. A bejegyzés címét nem kell beleírni, mert a
   fejléc mutatja; érdemes `# Címsor`-ral kezdeni a fejezeteket.
+- **Klasszicizmus tananyaga:** Gellért „Felvilágosodás” jegyzete, szóról szóra változatlanul (az elírásokkal együtt).
+  Csak a formázás új: a jegyzet címe `#`, a félkövér főpontok `##` alcímek, a Word-behúzások egymásba ágyazott
+  listák, a kettősponttal végződő címkék félkövérek, a dőlt mottók a végén idézetben.
 
 Születési és halálozási helyek nem szerepelnek; a dátumok a panel fejlécében, az `ido` mezőből jelennek meg.
 
